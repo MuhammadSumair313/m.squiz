@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>M.S Quiz — Pakistan's MCQ Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HOME PAGE -->
+<div id="homePage">
+  <div class="top-bar">Pakistan ka Sab Se Bada MCQ Platform — <b>M.S Quiz</b> — FPSC · PPSC · NTS · CSS</div>
+  <header>
+    <div class="header-inner">
+      <div class="logo-wrap" onclick="goHome()">
+        <div class="logo-box">MS</div>
+        <div class="logo-text"><h1>M.S Quiz</h1><p>Pakistan's Largest MCQ Platform</p></div>
+      </div>
+      <div class="header-btns" id="headerBtns">
+        <button class="hbtn hbtn-outline" onclick="openUserAuth()">User Login</button>
+        <button class="hbtn hbtn-outline" onclick="goLoginAdmin()">Admin</button>
+        <button class="hbtn hbtn-red" onclick="goLoginSuper()">Super Admin</button>
+      </div>
+    </div>
+    <nav class="main-nav" id="mainNav">
+      <div class="nav-item active" onclick="filterCat('all',this)">All Subjects</div>
+      <div class="nav-item" onclick="filterCat('General Knowledge',this)">General Knowledge</div>
+      <div class="nav-item" onclick="filterCat('Pakistan Studies',this)">Pakistan Studies</div>
+      <div class="nav-item" onclick="filterCat('Islamiyat',this)">Islamiyat</div>
+      <div class="nav-item" onclick="filterCat('English',this)">English</div>
+      <div class="nav-item" onclick="filterCat('Computer',this)">Computer</div>
+      <div class="nav-item" onclick="filterCat('Mathematics',this)">Mathematics</div>
+      <div class="nav-item" onclick="filterCat('Science',this)">Science</div>
+      <div class="nav-item" onclick="filterCat('Current Affairs',this)">Current Affairs</div>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div class="hero-urdu">علم حاصل کریں — آن لائن ٹیسٹ دیں</div>
+    <h2>M.S <span>Quiz</span> Platform</h2>
+    <div class="hero-desc">Pakistan mein sab se zyada MCQs — FPSC, PPSC, NTS, CSS aur baqi sab imtehanaat ki tayyari</div>
+    <div class="hero-stats">
+      <div class="hstat"><strong id="hTotalQ">0</strong><span>Total MCQs</span></div>
+      <div class="hstat"><strong id="hTotalS">0</strong><span>Subjects</span></div>
+      <div class="hstat"><strong>Free</strong><span>Bilkul Muft</span></div>
+      <div class="hstat"><strong>24/7</strong><span>Online</span></div>
+    </div>
+    <div class="hero-cta">
+      <button class="cta-btn cta-yellow" onclick="scrollDown()">MCQs Dekhein</button>
+      <button class="cta-btn cta-ghost" onclick="startMixQuiz()">Mix Quiz Dein →</button>
+    </div>
+  </div>
+
+  <div class="page-wrap" id="mainLayout">
+    <div class="sidebar">
+      <div class="sb-head">📂 Categories</div>
+      <div id="catList"></div>
+    </div>
+    <div class="content-area">
+      <div class="feat-banner">
+        <div class="feat-text">
+          <h3>Quiz Mode — Apna Score Janein!</h3>
+          <p>Competitive exams ki tayyari karein — Timed test, result card ke saath</p>
+        </div>
+        <button class="feat-btn" onclick="startMixQuiz()">Quiz Shuru Karein →</button>
+      </div>
+
+      <div id="subjectsView">
+        <div class="section-bar"><div class="sec-title">Subjects — <span id="catLabel">Tamam</span></div></div>
+        <div class="subjects-grid" id="subjectsGrid"></div>
+      </div>
+
+      <div id="mcqListView" class="hidden">
+        <div class="mcq-list-page">
+          <div class="mlp-header">
+            <div id="mlpTitle">MCQs</div>
+            <button class="mlp-back" onclick="backToSubjects()">← Wapas</button>
+          </div>
+          <div class="mlp-actions" id="mlpActions"></div>
+          <div id="mlpContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>© 2024 M.S Quiz — Pakistan's Online MCQ Platform</footer>
+</div>
+
+<!-- USER AUTH MODAL -->
+<div id="userAuthModal" class="modal-over hidden">
+  <div class="modal-box" style="max-width:400px">
+    <div class="auth-header">
+      <button id="tabLogin" class="hbtn hbtn-red" style="flex:1" onclick="switchAuth('login')">Login</button>
+      <button id="tabSignup" class="hbtn hbtn-outline" style="flex:1" onclick="switchAuth('signup')">Sign Up</button>
+    </div>
+
+    <div id="uLoginSection">
+      <div class="fg"><label>Email</label><input type="text" id="uLoginId" placeholder="test@example.com"></div>
+      <div class="fg"><label>Password</label><input type="password" id="uLoginPass" placeholder="password123"></div>
+      <button class="sbtn sbtn-primary" style="width:100%" onclick="doUserLogin()">Login Karein</button>
+      <div style="text-align:center;margin-top:10px;font-size:11px;color:var(--muted)">Test Account: test@example.com / password123</div>
+      <p style="text-align:center;margin-top:15px">Naya account? <span style="color:blue;cursor:pointer" onclick="switchAuth('signup')">Sign Up Karein</span></p>
+    </div>
+
+    <div id="uSignupSection" class="hidden">
+      <div class="fg"><label>Poora Naam</label><input type="text" id="uName" placeholder="Naam"></div>
+      <div class="fg"><label>Email</label><input type="email" id="uEmail" placeholder="email@example.com"></div>
+      <div class="fg"><label>Password</label><input type="password" id="uPass" placeholder="Min 6 characters"></div>
+      <button class="sbtn sbtn-green" style="width:100%" onclick="doUserSignup()">Account Banayein</button>
+      <p style="text-align:center;margin-top:15px">Pehle se account hai? <span style="color:blue;cursor:pointer" onclick="switchAuth('login')">Login Karein</span></p>
+    </div>
+
+    <div style="text-align:center;margin-top:15px">
+      <button class="hbtn hbtn-outline" onclick="closeAuth()">❌ Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="hidden login-wrap">
+  <div class="login-card">
+    <div class="login-logo">M.S <span>Quiz</span></div>
+    <div class="login-sub">Admin Portal</div>
+    <div class="tab-row">
+      <div class="tab on" id="t-super" onclick="switchTab('super')">👑 Super Admin</div>
+      <div class="tab" id="t-admin" onclick="switchTab('admin')">🛡️ Admin</div>
+    </div>
+
+    <div id="superForm">
+      <div class="notice notice-blue">Super Admin — Full Control</div>
+      <div class="fg"><label>Username</label><input id="su" value="superadmin"></div>
+      <div class="fg"><label>Password</label><input type="password" id="su_pass" value="1234s@"></div>
+      <button class="sbtn sbtn-primary" style="width:100%;padding:11px" onclick="doSuperLogin()">Login</button>
+      <div style="text-align:center;margin-top:8px;font-size:11px;color:var(--muted)"></div>
+    </div>
+
+    <div id="adminForm" class="hidden">
+      <div class="notice notice-orange">Admin — Limited Access</div>
+      <div class="fg"><label>Username</label><input id="au" value="admin1"></div>
+      <div class="fg"><label>Password</label><input type="password" id="ap" value="admin123"></div>
+      <button class="sbtn sbtn-green" style="width:100%;padding:11px" onclick="doAdminLogin()">Login</button>
+      <div style="text-align:center;margin-top:8px;font-size:11px;color:var(--muted)"></div>
+    </div>
+
+    <div style="text-align:center;margin-top:14px">
+      <button onclick="goHome()" style="background:none;border:none;font-size:13px;color:var(--muted);cursor:pointer">← Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUPER ADMIN PANEL -->
+<div id="superPage" class="hidden admin-wrap">
+  <div class="a-header">
+    <div class="a-logo" onclick="goHome()">M.S <span>Quiz</span></div>
+    <span class="role-pill super-pill">👑 Super Admin</span>
+    <button class="hbtn hbtn-outline" onclick="logoutAdmin()">Logout</button>
+  </div>
+  <div class="a-layout">
+    <div class="a-sidebar">
+      <div class="a-nav-group">MAIN</div>
+      <div class="a-nav-item on" id="sn-dash" onclick="sGo('dash')"><span class="ico">📊</span> Dashboard</div>
+      <div class="a-nav-item" id="sn-admins" onclick="sGo('admins')"><span class="ico">👥</span> Admins</div>
+      <div class="a-nav-item" id="sn-subjects" onclick="sGo('subjects')"><span class="ico">📚</span> Subjects</div>
+      <div class="a-nav-group">CONTENT</div>
+      <div class="a-nav-item" id="sn-mcqs" onclick="sGo('mcqs')"><span class="ico">📝</span> MCQs</div>
+      <div class="a-nav-item" id="sn-history" onclick="sGo('history')"><span class="ico">📜</span> History</div>
+      <div class="a-nav-group">SYSTEM</div>
+      <div class="a-nav-item" id="sn-trash" onclick="sGo('trash')"><span class="ico">🗑️</span> Trash</div>
+    </div>
+    <div class="a-main">
+      <div id="sp-dash">
+        <div class="a-pg-title">Dashboard</div>
+        <div class="a-cards">
+          <div class="a-card"><h3 id="sd-q">0</h3><p>MCQs</p></div>
+          <div class="a-card c2"><h3 id="sd-s">0</h3><p>Subjects</p></div>
+          <div class="a-card c3"><h3 id="sd-a">0</h3><p>Admins</p></div>
+          <div class="a-card c4"><h3 id="sd-t">0</h3><p>Trash</p></div>
+        </div>
+      </div>
+      <div id="sp-admins" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="a-pg-title" style="margin:0">Admins</div>
+          <button class="ab ab-edit" onclick="openM('addAdmin')">+ Admin</button>
+        </div>
+        <div class="a-tbl-wrap">
+          <table><thead><tr><th>Name</th><th>Username</th><th>Subject</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="adminTBody"></tbody></table>
+        </div>
+      </div>
+      <div id="sp-subjects" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="a-pg-title" style="margin:0">Subjects</div>
+          <button class="ab ab-edit" onclick="openM('addSubject')">+ Subject</button>
+        </div>
+        <div class="a-tbl-wrap">
+          <table><thead><tr><th>Icon</th><th>Subject</th><th>Category</th><th>MCQs</th><th>Actions</th></tr></thead>
+          <tbody id="subjTBody"></tbody></table>
+        </div>
+      </div>
+      <div id="sp-mcqs" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="a-pg-title" style="margin:0">MCQs</div>
+          <button class="ab ab-edit" onclick="openM('addMCQ','super')">+ MCQ</button>
+        </div>
+        <div class="a-tbl-wrap">
+          <table><thead><tr><th>Question</th><th>Subject</th><th>By</th><th>Actions</th></tr></thead>
+          <tbody id="mcqTBody"></tbody></table>
+        </div>
+      </div>
+      <div id="sp-history" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="a-pg-title" style="margin:0">History</div>
+          <button class="ab ab-edit" onclick="openM('addHistory','super')">+ History</button>
+        </div>
+        <div class="a-tbl-wrap">
+          <table><thead><tr><th>Title</th><th>Subject</th><th>Year</th><th>Actions</th></tr></thead>
+          <tbody id="histTBody"></tbody></table>
+        </div>
+      </div>
+      <div id="sp-trash" class="hidden">
+        <div class="a-pg-title">Trash Bin</div>
+        <div class="a-tbl-wrap">
+          <table><thead><tr><th>Item</th><th>Type</th><th>Actions</th></tr></thead>
+          <tbody id="trashTBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPage" class="hidden admin-wrap">
+  <div class="a-header">
+    <div class="a-logo" onclick="goHome()">M.S <span>Quiz</span></div>
+    <span class="role-pill admin-pill" id="adminPill">🛡️ Admin</span>
+    <button class="hbtn hbtn-outline" onclick="logoutAdmin()">Logout</button>
+  </div>
+  <div class="a-layout">
+    <div class="a-sidebar">
+      <div class="a-nav-group">MAIN</div>
+      <div class="a-nav-item on" id="an-dash" onclick="aGo('dash')"><span class="ico">📊</span> Dashboard</div>
+      <div class="a-nav-item" id="an-mcqs" onclick="aGo('mcqs')"><span class="ico">📝</span> My MCQs</div>
+      <div class="a-nav-item" id="an-history" onclick="aGo('history')"><span class="ico">📜</span> My History</div>
+      <div class="a-nav-group">SYSTEM</div>
+      <div class="a-nav-item" id="an-trash" onclick="aGo('trash')"><span class="ico">🗑️</span> Trash</div>
+    </div>
+    <div class="a-main">
+      <div id="ap-dash">
+        <div class="a-pg-title">Dashboard</div>
+        <div class="notice notice-orange" id="adminNotice"></div>
+        <div class="a-cards">
+          <div class="a-card"><h3 id="ad-q">0</h3><p>MCQs</p></div>
+          <div class="a-card c3"><h3 id="ad-h">0</h3><p>History</p></div>
+          <div class="a-card c4"><h3 id="ad-t">0</h3><p>Trash</p></div>
+        </div>
+      </div>
+      <div id="ap-mcqs" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="a-pg-title" style="margin:0">My MCQs</div>
+          <button class="ab ab-edit" id="addMcqBtn" onclick="openM('addMCQ','admin')">+ MCQ</button>
+        </div>
+        <div id="aMcqNoAccess" class="notice notice-red hidden">No permission to add MCQs</div>
+        <div class="a-tbl-wrap" id="aMcqTable">
+          <table><thead><tr><th>Question</th><th>Options</th><th>Actions</th></tr></thead>
+          <tbody id="aMcqBody"></tbody></table>
+        </div>
+      </div>
+      <div id="ap-history" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="a-pg-title" style="margin:0">My History</div>
+          <button class="ab ab-edit" id="addHistBtn" onclick="openM('addHistory','admin')">+ History</button>
+        </div>
+        <div id="aHistNoAccess" class="notice notice-red hidden">No permission to add History</div>
+        <div class="a-tbl-wrap" id="aHistTable">
+          <table><thead><tr><th>Title</th><th>Year</th><th>Actions</th></tr></thead>
+          <tbody id="aHistBody"></tbody></table>
+        </div>
+      </div>
+      <div id="ap-trash" class="hidden">
+        <div class="a-pg-title">Trash</div>
+        <div class="a-tbl-wrap">
+          <table><thead><tr><th>Item</th><th>Type</th><th>Actions</th></tr></thead>
+          <tbody id="aTrashBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ MODAL -->
+<div id="quizOverlay" class="quiz-overlay hidden">
+  <div class="quiz-modal">
+    <div class="qm-head">
+      <div class="qm-title" id="qmTitle">Quiz</div>
+      <button class="qm-close" onclick="closeQuiz()">×</button>
+    </div>
+    <div class="qm-prog"><div class="qm-prog-fill" id="qmProg" style="width:0%"></div></div>
+    <div id="qmBody"></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="m-addAdmin" class="modal-over hidden">
+  <div class="modal-box">
+    <h3>👥 Add Admin</h3>
+    <div class="fg-row">
+      <div class="fg"><label>Name</label><input id="na-name"></div>
+      <div class="fg"><label>Username</label><input id="na-user"></div>
+    </div>
+    <div class="fg-row">
+      <div class="fg"><label>Password</label><input type="password" id="na-pass"></div>
+      <div class="fg"><label>Subject</label><select id="na-subj"></select></div>
+    </div>
+    <div class="fg">
+      <label>Permissions</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+        <label style="display:flex;gap:5px"><input type="checkbox" id="p-mcq" checked> 📝 MCQ</label>
+        <label style="display:flex;gap:5px"><input type="checkbox" id="p-quiz" checked> 🎯 Quiz</label>
+        <label style="display:flex;gap:5px"><input type="checkbox" id="p-hist"> 📜 History</label>
+        <label style="display:flex;gap:5px"><input type="checkbox" id="p-del" checked> 🗑️ Delete</label>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="sbtn sbtn-cancel" onclick="closeM('addAdmin')">Cancel</button>
+      <button class="sbtn sbtn-green" onclick="doAddAdmin()">Add</button>
+    </div>
+  </div>
+</div>
+
+<div id="m-addSubject" class="modal-over hidden">
+  <div class="modal-box">
+    <h3>📚 Add Subject</h3>
+    <div class="fg-row">
+      <div class="fg"><label>Icon</label><input id="ns-icon" placeholder="📚" style="font-size:18px;text-align:center"></div>
+      <div class="fg"><label>Name</label><input id="ns-name"></div>
+    </div>
+    <div class="fg-row">
+      <div class="fg"><label>Category</label>
+        <select id="ns-cat">
+          <option>General Knowledge</option><option>Pakistan Studies</option><option>Islamiyat</option>
+          <option>English</option><option>Computer</option><option>Mathematics</option>
+          <option>Science</option><option>Current Affairs</option>
+        </select>
+      </div>
+      <div class="fg"><label>Color</label>
+        <select id="ns-color">
+          <option value="#2980b9">Blue</option><option value="#27ae60">Green</option>
+          <option value="#e74c3c">Red</option><option value="#8e44ad">Purple</option>
+          <option value="#f39c12">Orange</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="sbtn sbtn-cancel" onclick="closeM('addSubject')">Cancel</button>
+      <button class="sbtn sbtn-primary" onclick="doAddSubject()">Add</button>
+    </div>
+  </div>
+</div>
+
+<div id="m-addMCQ" class="modal-over hidden">
+  <div class="modal-box">
+    <h3>📝 Add MCQ</h3>
+    <div class="fg">
+      <label>Subject</label>
+      <select id="mq-subj" style="display:none"></select>
+      <div id="mq-subj-fixed" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:7px;font-size:14px;background:#f8f9fb"></div>
+    </div>
+    <div class="fg"><label>Question</label><textarea id="mq-q" rows="3"></textarea></div>
+    <div class="fg-row">
+      <div class="fg"><label>Option A</label><input id="mq-a"></div>
+      <div class="fg"><label>Option B</label><input id="mq-b"></div>
+      <div class="fg"><label>Option C</label><input id="mq-c"></div>
+      <div class="fg"><label>Option D</label><input id="mq-d"></div>
+    </div>
+    <div class="fg"><label>Answer</label>
+      <select id="mq-ans"><option value="a">A</option><option value="b">B</option><option value="c">C</option><option value="d">D</option></select>
+    </div>
+    <div class="btn-row">
+      <button class="sbtn sbtn-cancel" onclick="closeM('addMCQ')">Cancel</button>
+      <button class="sbtn sbtn-primary" onclick="doAddMCQ()">Add</button>
+    </div>
+  </div>
+</div>
+
+<div id="m-addHistory" class="modal-over hidden">
+  <div class="modal-box">
+    <h3>📜 Add History</h3>
+    <div class="fg">
+      <label>Subject</label>
+      <select id="hi-subj" style="display:none"></select>
+      <div id="hi-subj-fixed" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:7px;font-size:14px;background:#f8f9fb"></div>
+    </div>
+    <div class="fg"><label>Section</label><input id="hi-section"></div>
+    <div class="fg"><label>Title</label><input id="hi-title"></div>
+    <div class="fg"><label>Detail</label><textarea id="hi-detail" rows="3"></textarea></div>
+    <div class="fg"><label>Year</label><input id="hi-year"></div>
+    <div class="btn-row">
+      <button class="sbtn sbtn-cancel" onclick="closeM('addHistory')">Cancel</button>
+      <button class="sbtn sbtn-primary" onclick="doAddHistory()">Add</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
